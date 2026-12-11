@@ -1,0 +1,26 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: C - build with makefile4
+        working-directory: c
+        run: |
+          cp makefile4 makefile
+          sed -i 's/DEPS = hellomake.h/DEPS = hellofunc.h/' makefile
+          make hellomake
+          ./hellomake
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Python - install
+        working-directory: python
+        run: make install
+      - name: Python - lint
+        working-directory: python
+        run: make lint || true
+      - name: Python - test
+        working-directory: python
+        run: make test
